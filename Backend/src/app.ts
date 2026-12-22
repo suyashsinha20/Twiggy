@@ -1,25 +1,32 @@
-import express from "express" ;
-import cors from "cors" ;
+
+import express from "express";
+import cors from "cors";
 import helmet from "helmet";
-import { success } from "zod";
-import { timeStamp } from "node:console";
 
-const app = express()
+import authRoutes from "./routes/auth.routes.js";
 
-app.use(helmet())
+const app = express();
 
-app.use(cors())
+// Security middleware
+app.use(helmet());
 
-app.use(express.json())
+// CORS configuration
+app.use(cors());
 
-app.use(express.urlencoded({extended : true}))
+// Body parsing middleware
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
 
-app.get("/health" , (req , res) => {
+// Authentication routes
+app.use("/api/auth", authRoutes);
+
+// Health check
+app.get("/health", (req, res) => {
     res.status(200).json({
-        success : true ,
-        message : "API is Running great",
-        timeStamp : new Date().toISOString()
-    })
-})
-export default app;
+        success: true,
+        message: "API is Running great",
+        timeStamp: new Date().toISOString()
+    });
+});
 
+export default app;
