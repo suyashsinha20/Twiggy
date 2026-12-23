@@ -28,3 +28,30 @@ export const loginSchema = z.object({
 });
 
 export type LoginInput = z.infer<typeof loginSchema>;
+export const updateProfileSchema = z
+  .object({
+    name: z.string().min(2, "Min 2 letter word necessary").trim().optional(),
+    address: z
+      .object({
+        street: z.string().min(1),
+        area: z.string().min(1),
+        city: z.string().min(1),
+        state: z.string().min(1),
+        pincode: z.string().regex(/^\d{6}$/),
+        landmark: z.string().optional(),
+      })
+      .optional(),
+    dietaryPreference: z.enum(["veg", "nonveg", "jain"]).optional(),
+    allergens: z.array(z.string().trim().min(1)).optional(),
+    defaultBudget: z
+      .number()
+      .min(1, "Budget must be greater than zero")
+      .optional(),
+  })
+  .strict()
+  .refine(
+    (data) => Object.keys(data).length > 0,
+    "At least one field must be provided",
+  );
+
+export type UpdateProfileInput = z.infer<typeof updateProfileSchema>;
