@@ -2,6 +2,7 @@ import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 
 import User from "../models/user.model.js";
+import { loadEnv } from "../config/env.js";
 import { RegisterInput, LoginInput } from "../validators/auth.validator.js";
 export const RegisterUser = async (data: RegisterInput) => {
   // 1. Check existing user
@@ -25,11 +26,7 @@ export const RegisterUser = async (data: RegisterInput) => {
     defaultBudget: data.defaultBudget,
   });
 
-  const jwtSecret = process.env.JWT_SECRET;
-
-  if (!jwtSecret) {
-    throw new Error("JWT_SECRET is not configured");
-  }
+  const { JWT_SECRET: jwtSecret } = loadEnv();
 
   const token = jwt.sign(
     {
@@ -78,11 +75,7 @@ export const LoginUser = async (data: LoginInput) => {
     throw new Error("Account is inactive");
   }
 
-  const secret = process.env.JWT_SECRET;
-
-  if (!secret) {
-    throw new Error("JWT_SECRET is not configured");
-  }
+  const { JWT_SECRET: secret } = loadEnv();
 
   const token = jwt.sign({ sub: user._id.toString() }, secret, {
     expiresIn: "1d",

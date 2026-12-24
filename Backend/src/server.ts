@@ -1,23 +1,45 @@
-
 import "dotenv/config";
+import mongoose from "mongoose";
 
 import app from "./app.js";
 import { connectDB } from "./config/database.js";
-
-const PORT = Number(process.env.PORT) || 5001;
+import { loadEnv } from "./config/env.js";
 
 const startServer = async () => {
-    try {
-        await connectDB();
+  try {
+    const env = loadEnv();
+    await connectDB();
 
-        app.listen(PORT, () => {
-            console.log(`Twiggy server running on port ${PORT}`);
-        });
+    const server = app.listen(env.PORT, () => {
+      console.log(`Twiggy server running on port ${env.PORT} (${env.NODE_ENV})`);
+    });
 
-    } catch (err) {
-        console.error("Failed to start server:", err);
+    const shutdown = (signal: string) => {
+      console.log(`Received ${signal}. Shutting down gracefully...`);
+      server.close(async () => {
+        try {
+          await mongoose.disconnect();
+          console.log("MongoDB disconnected cleanly.");
+          process.exit(0);
+        } catch (err) {
+          console.error("Error during MongoDB disconnect:", err);
+          process.exit(1);
+        }
+      });
+
+      // Force exit if connections hang too long
+      setTimeout(() => {
+        console.error("Forced shutdown after timeout.");
         process.exit(1);
-    }
+      }, 10_000).unref();
+    };
+
+    process.on("SIGTERM", () => shutdown("SIGTERM"));
+    process.on("SIGINT", () => shutdown("SIGINT"));
+  } catch (err) {
+    console.error("Failed to start server:", err);
+    process.exit(1);
+  }
 };
 
 startServer();

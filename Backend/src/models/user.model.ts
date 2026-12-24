@@ -48,7 +48,7 @@ const addressSchema = new Schema<IAddress>({
         pincode: {
             type: String,
             required: true,
-            match: /^[0-9]{6}$/
+            match: /^[1-9][0-9]{5}$/
         },
 
         landmark: {

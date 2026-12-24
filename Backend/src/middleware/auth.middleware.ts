@@ -1,6 +1,7 @@
 import { Request, Response, NextFunction } from "express";
 import jwt from "jsonwebtoken";
 import User from "../models/user.model.js";
+import { loadEnv } from "../config/env.js";
 
 export const authenticate = async (
   req: Request,
@@ -19,11 +20,7 @@ export const authenticate = async (
 
     const token = authHeader.split(" ")[1];
 
-    const secret = process.env.JWT_SECRET;
-
-    if (!secret) {
-      throw new Error("JWT_SECRET is not configured");
-    }
+    const { JWT_SECRET: secret } = loadEnv();
 
     let decoded: string | jwt.JwtPayload;
 

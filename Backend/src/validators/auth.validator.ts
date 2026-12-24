@@ -1,5 +1,12 @@
 import { z } from "zod";
-import { TypeOf } from "zod/v3";
+
+const indianPincodeSchema = z
+  .string()
+  .trim()
+  .regex(
+    /^[1-9][0-9]{5}$/,
+    "Invalid Indian PIN code (must be 6 digits and cannot start with 0)",
+  );
 
 export const registerSchema = z.object({
   name: z.string().trim().min(2, "Name must contain at least 2 characters"),
@@ -10,12 +17,14 @@ export const registerSchema = z.object({
     area: z.string().trim().min(1),
     city: z.string().trim().min(1),
     state: z.string().trim().min(1),
-    pincode: z.string().regex(/^[0-9]{6}$/),
+    pincode: indianPincodeSchema,
     landmark: z.string().trim().optional(),
   }),
   dietaryPreference: z.enum(["veg", "nonveg", "jain"]).default("veg"),
 
-  allergens: z.array(z.string().trim().min(1)).default([]),
+  allergens: z
+    .array(z.string().trim().toLowerCase().min(1))
+    .default([]),
 
   defaultBudget: z.number().positive().default(300),
 });
@@ -37,12 +46,12 @@ export const updateProfileSchema = z
         area: z.string().min(1),
         city: z.string().min(1),
         state: z.string().min(1),
-        pincode: z.string().regex(/^\d{6}$/),
+        pincode: indianPincodeSchema,
         landmark: z.string().optional(),
       })
       .optional(),
     dietaryPreference: z.enum(["veg", "nonveg", "jain"]).optional(),
-    allergens: z.array(z.string().trim().min(1)).optional(),
+    allergens: z.array(z.string().trim().toLowerCase().min(1)).optional(),
     defaultBudget: z
       .number()
       .min(1, "Budget must be greater than zero")

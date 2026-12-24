@@ -21,7 +21,8 @@ export const UpdateUserProfile = async (
     userId,
     { $set: data },
     {
-      new: true,
+      // new : true , // changed because of warning , I need to check the service after did not push yet to github need to add a sub branch and see what will be the case
+      returnDocument: "after",
       runValidators: true,
     },
   );

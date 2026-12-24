@@ -34,11 +34,11 @@ export const register = async (req: Request, res: Response) => {
       });
     }
 
-    console.error("Registration Error:", error);
+    console.error("Registration Error:", error?.message || error);
 
     return res.status(500).json({
       success: false,
-      message: error.message || "Internal server error",
+      message: "Internal server error",
     });
   }
 };
