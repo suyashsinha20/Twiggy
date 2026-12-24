@@ -84,7 +84,9 @@ export const CreateReview = async (
   }
 
   if (input.dishId) {
-    const orderedDish = order.items.some((item) => item.dishId === input.dishId);
+    const orderedDish = order.items.some(
+      (item) => item.dishId === input.dishId,
+    );
     if (!orderedDish) {
       throw new ReviewError("Dish was not part of this order", 400);
     }
@@ -105,7 +107,10 @@ export const CreateReview = async (
     return formatReview(review);
   } catch (error: any) {
     if (error?.code === 11000) {
-      throw new ReviewError("You have already reviewed this item for this order", 409);
+      throw new ReviewError(
+        "You have already reviewed this item for this order",
+        409,
+      );
     }
     throw error;
   }
@@ -123,9 +128,7 @@ export const GetRestaurantReviews = async (restaurantId: string) => {
 };
 
 export const GetDishReviews = async (dishId: string) => {
-  const reviews = await Review.find({ dishId })
-    .sort({ createdAt: -1 })
-    .lean();
+  const reviews = await Review.find({ dishId }).sort({ createdAt: -1 }).lean();
 
   return reviews.map(formatReview);
 };
